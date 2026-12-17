@@ -1289,29 +1289,6 @@ export default function StudentDashboard() {
                                                     </Box>
                                                 ))}
                                             </Stack>
-
-                                            {/* Term Tutes */}
-                                            {enr.termTutes && enr.termTutes.length > 0 && (
-                                                <>
-                                                    <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1, color: 'text.secondary' }}>
-                                                        {t.term_tutes}
-                                                    </Typography>
-                                                    <Stack spacing={1}>
-                                                        {enr.termTutes.map(tute => (
-                                                            <Box key={tute.term} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1, borderRadius: '8px', bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }}>
-                                                                <Typography variant="body2">{tute.termName}</Typography>
-                                                                <Chip
-                                                                    size="small"
-                                                                    label={tute.issued ? t.issued : t.not_issued}
-                                                                    color={tute.issued ? "success" : "warning"}
-                                                                    variant={tute.issued ? "filled" : "outlined"}
-                                                                    sx={{ fontSize: 10, fontWeight: 700 }}
-                                                                />
-                                                            </Box>
-                                                        ))}
-                                                    </Stack>
-                                                </>
-                                            )}
                                         </Paper>
                                     </Grid>
                                 ))}

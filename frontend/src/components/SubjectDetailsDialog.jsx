@@ -201,13 +201,14 @@ export default function SubjectDetailsDialog({ open, onClose, subjectName, onUpd
         if (!editName.trim()) return alert("Subject name is required");
         setSavingSubject(true);
         try {
-            await axios.put(`${API_BASE_URL}/api/subjects/${encodeURIComponent(subjectName)}`, {
+            await axios.put(`${API_BASE_URL}/api/subjects`, {
+                originalName: subjectName,
                 name: editName.trim(),
                 description: editDescription,
                 color: editColor,
-                fee: newFee,
+                fee: parseFloat(newFee) || 0,
                 feeType: newFeeType,
-                classDaysCount: newClassDaysCount,
+                classDaysCount: parseInt(newClassDaysCount, 10) || 5,
                 teacherName: editTeacherName
             });
             alert("Subject updated successfully!");
@@ -264,17 +265,23 @@ export default function SubjectDetailsDialog({ open, onClose, subjectName, onUpd
     };
 
     const handleSaveFee = async () => {
+        const parsedFee = parseFloat(newFee) || 0;
+        const parsedDays = parseInt(newClassDaysCount, 10) || 5;
         try {
-            await axios.put(`${API_BASE_URL}/api/subjects/${encodeURIComponent(subjectName)}`, { 
-                fee: newFee,
+            await axios.put(`${API_BASE_URL}/api/subjects`, { 
+                originalName: subjectName,
+                fee: parsedFee,
                 feeType: newFeeType,
-                classDaysCount: newClassDaysCount
+                classDaysCount: parsedDays
             });
-            setSubjectFee(newFee);
+            setSubjectFee(parsedFee);
+            setNewFee(parsedFee);
             setSubjectFeeType(newFeeType);
-            setSubjectClassDaysCount(newClassDaysCount);
+            setSubjectClassDaysCount(parsedDays);
+            setNewClassDaysCount(parsedDays);
             setEditingFee(false);
             fetchDetails();
+            if (onUpdate) onUpdate();
         } catch (err) {
             console.error("Error updating fee", err);
             alert(t('failed_to_update'));
@@ -393,7 +400,7 @@ export default function SubjectDetailsDialog({ open, onClose, subjectName, onUpd
                                 size="small"
                                 sx={{ flex: 1, minWidth: 140 }}
                                 value={newFee}
-                                onChange={(e) => setNewFee(parseFloat(e.target.value) || 0)}
+                                onChange={(e) => setNewFee(e.target.value)}
                             />
 
                             <TextField
@@ -402,7 +409,7 @@ export default function SubjectDetailsDialog({ open, onClose, subjectName, onUpd
                                 size="small"
                                 sx={{ flex: 1, minWidth: 140 }}
                                 value={newClassDaysCount}
-                                onChange={(e) => setNewClassDaysCount(parseInt(e.target.value) || 5)}
+                                onChange={(e) => setNewClassDaysCount(e.target.value)}
                             />
                         </Box>
 
@@ -473,7 +480,7 @@ export default function SubjectDetailsDialog({ open, onClose, subjectName, onUpd
                                 <input
                                     type="number"
                                     value={newFee}
-                                    onChange={(e) => setNewFee(parseFloat(e.target.value) || 0)}
+                                    onChange={(e) => setNewFee(e.target.value)}
                                     title="Fee Amount"
                                     style={{ width: '80px', padding: '5px', borderRadius: '4px', border: '1px solid #ccc' }}
                                 />
@@ -488,7 +495,7 @@ export default function SubjectDetailsDialog({ open, onClose, subjectName, onUpd
                                 <input
                                     type="number"
                                     value={newClassDaysCount}
-                                    onChange={(e) => setNewClassDaysCount(parseInt(e.target.value) || 5)}
+                                    onChange={(e) => setNewClassDaysCount(e.target.value)}
                                     placeholder="Days"
                                     title="Class Days Count"
                                     style={{ width: '60px', padding: '5px', borderRadius: '4px', border: '1px solid #ccc' }}

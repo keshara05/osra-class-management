@@ -803,29 +803,31 @@ export default function QRScanner() {
 
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: '200px', overflowY: 'auto' }}>
                             {recentScans.map((item, idx) => (
-                                <Box
-                                    key={`${item.indexNumber}_${idx}`}
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        p: 1.2,
-                                        px: 2,
-                                        borderRadius: '12px',
-                                        bgcolor: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid',
-                                        borderColor: 'divider'
-                                    }}
-                                >
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                        <CheckCircle sx={{ fontSize: 18, color: '#10b981' }} />
-                                        <Typography variant="body2" fontWeight="700">
-                                            {item.name}
-                                        </Typography>
-                                        <Typography variant="caption" color="text.secondary">
-                                            ({item.indexNumber})
-                                        </Typography>
-                                    </Box>
+                                    <Box
+                                        key={`${item.indexNumber}_${idx}`}
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            flexWrap: 'wrap',
+                                            gap: 1,
+                                            p: 1.2,
+                                            px: 2,
+                                            borderRadius: '12px',
+                                            bgcolor: 'rgba(255,255,255,0.03)',
+                                            border: '1px solid',
+                                            borderColor: 'divider'
+                                        }}
+                                    >
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, minWidth: 0, flex: 1 }}>
+                                            <CheckCircle sx={{ fontSize: 18, color: '#10b981', flexShrink: 0 }} />
+                                            <Typography variant="body2" fontWeight="700" sx={{ wordBreak: 'break-word' }}>
+                                                {item.name}
+                                            </Typography>
+                                            <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
+                                                ({item.indexNumber})
+                                            </Typography>
+                                        </Box>
 
                                     <Chip
                                         label={item.isFreeCard ? 'Free Card' : (item.feePaid ? 'Paid' : 'Pending')}

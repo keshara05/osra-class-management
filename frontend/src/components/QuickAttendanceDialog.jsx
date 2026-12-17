@@ -15,6 +15,7 @@ import {
     Alert,
     CircularProgress,
     useTheme,
+    useMediaQuery,
     alpha
 } from '@mui/material';
 import {
@@ -68,6 +69,7 @@ export default function QuickAttendanceDialog({
     onAttendanceMarked
 }) {
     const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isDark = theme.palette.mode === 'dark';
 
     const [selectedGrade, setSelectedGrade] = useState('');
@@ -195,9 +197,10 @@ export default function QuickAttendanceDialog({
             onClose={onClose}
             maxWidth="md"
             fullWidth
+            fullScreen={isMobile}
             PaperProps={{
                 sx: {
-                    borderRadius: '24px',
+                    borderRadius: isMobile ? 0 : '24px',
                     bgcolor: colors.bgDialog,
                     color: colors.textPrimary,
                     border: `1px solid ${colors.borderStrong}`,
@@ -214,7 +217,9 @@ export default function QuickAttendanceDialog({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    pb: 1.5,
+                    px: { xs: 2, sm: 3 },
+                    py: { xs: 1.5, sm: 2 },
+                    pb: { xs: 1.5, sm: 1.5 },
                     borderBottom: `1px solid ${colors.border}`
                 }}
             >
@@ -258,7 +263,7 @@ export default function QuickAttendanceDialog({
                 </IconButton>
             </DialogTitle>
 
-            <DialogContent sx={{ pt: 2.5, pb: 2, display: 'flex', flexDirection: 'column', gap: 2.2 }}>
+            <DialogContent sx={{ px: { xs: 2, sm: 3 }, pt: { xs: 2, sm: 2.5 }, pb: 2, display: 'flex', flexDirection: 'column', gap: { xs: 1.8, sm: 2.2 } }}>
                 {/* ── Class / Grade Selector Chips ── */}
                 {classes.length > 0 && (
                     <Box>
@@ -337,7 +342,7 @@ export default function QuickAttendanceDialog({
                         <Bolt sx={{ fontSize: 16 }} />
                         Instant Index Number Entry (Press Enter):
                     </Typography>
-                    <Box sx={{ display: 'flex', gap: 1.2 }}>
+                    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.2 }}>
                         <TextField
                             inputRef={indexInputRef}
                             value={quickIndexInput}
@@ -368,7 +373,9 @@ export default function QuickAttendanceDialog({
                             disabled={!quickIndexInput.trim() || markingIndex !== null}
                             onClick={() => handleMarkAttendance(quickIndexInput)}
                             sx={{
+                                width: { xs: '100%', sm: 'auto' },
                                 px: 3,
+                                py: { xs: 1.1, sm: 0.75 },
                                 borderRadius: '12px',
                                 bgcolor: '#f59e0b',
                                 color: '#fff',
@@ -509,12 +516,12 @@ export default function QuickAttendanceDialog({
                     {/* Student cards roster list */}
                     <Box
                         sx={{
-                            maxHeight: '340px',
-                            overflowY: 'auto',
+                            maxHeight: { xs: 'none', sm: '340px' },
+                            overflowY: { xs: 'visible', sm: 'auto' },
                             display: 'flex',
                             flexDirection: 'column',
-                            gap: 1,
-                            pr: 0.5
+                            gap: 1.1,
+                            pr: { xs: 0, sm: 0.5 }
                         }}
                     >
                         {filteredStudents.length === 0 ? (
@@ -532,8 +539,8 @@ export default function QuickAttendanceDialog({
                                     <Box
                                         key={student.id || student.indexNumber}
                                         sx={{
-                                            p: 1.4,
-                                            px: 2,
+                                            p: { xs: 1.5, sm: 1.4 },
+                                            px: { xs: 1.5, sm: 2 },
                                             borderRadius: '14px',
                                             bgcolor: isMarkedToday
                                                 ? (isDark ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.08)')
@@ -542,20 +549,22 @@ export default function QuickAttendanceDialog({
                                                 ? '1.5px solid rgba(16, 185, 129, 0.35)'
                                                 : `1px solid ${colors.border}`,
                                             display: 'flex',
-                                            alignItems: 'center',
+                                            flexDirection: { xs: 'column', sm: 'row' },
+                                            alignItems: { xs: 'stretch', sm: 'center' },
                                             justifyContent: 'space-between',
-                                            gap: 1.5,
+                                            gap: { xs: 1.2, sm: 1.5 },
                                             transition: 'all 0.15s ease',
                                             '&:hover': {
                                                 bgcolor: colors.rowHoverBg
                                             }
                                         }}
                                     >
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, flex: 1 }}>
                                             <Avatar
                                                 sx={{
-                                                    width: 36,
-                                                    height: 36,
+                                                    width: 38,
+                                                    height: 38,
+                                                    flexShrink: 0,
                                                     fontSize: 14,
                                                     fontWeight: 800,
                                                     bgcolor: isDark ? 'rgba(212,175,55,0.22)' : 'rgba(212,175,55,0.14)',
@@ -564,27 +573,36 @@ export default function QuickAttendanceDialog({
                                             >
                                                 {student.name?.charAt(0) || 'S'}
                                             </Avatar>
-                                            <Box sx={{ minWidth: 0 }}>
+                                            <Box sx={{ minWidth: 0, flex: 1 }}>
                                                 <Typography
                                                     variant="body2"
                                                     sx={{
                                                         fontWeight: 700,
                                                         color: colors.textPrimary,
-                                                        whiteSpace: 'nowrap',
-                                                        overflow: 'hidden',
-                                                        textOverflow: 'ellipsis',
-                                                        fontSize: '0.9rem'
+                                                        whiteSpace: { xs: 'normal', sm: 'nowrap' },
+                                                        wordBreak: 'break-word',
+                                                        overflow: { xs: 'visible', sm: 'hidden' },
+                                                        textOverflow: { xs: 'clip', sm: 'ellipsis' },
+                                                        lineHeight: 1.35,
+                                                        fontSize: { xs: '0.95rem', sm: '0.9rem' }
                                                     }}
                                                 >
                                                     {student.name}
                                                 </Typography>
-                                                <Typography variant="caption" sx={{ color: colors.textSecondary, display: 'block', fontSize: '0.75rem', fontWeight: 600 }}>
+                                                <Typography variant="caption" sx={{ color: colors.textSecondary, display: 'block', fontSize: '0.78rem', fontWeight: 600, mt: 0.2 }}>
                                                     Index: <strong>{student.indexNumber}</strong>
                                                 </Typography>
                                             </Box>
                                         </Box>
 
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+                                        <Box sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: { xs: 'space-between', sm: 'flex-end' },
+                                            gap: 1.2,
+                                            pt: { xs: 0.5, sm: 0 },
+                                            borderTop: { xs: `1px dashed ${colors.border}`, sm: 'none' }
+                                        }}>
                                             <Chip
                                                 label={student.isFreeCard ? 'Free Card' : (student.feePaid ? 'Paid' : 'Pending')}
                                                 size="small"
@@ -641,8 +659,10 @@ export default function QuickAttendanceDialog({
                     p: 2,
                     borderTop: `1px solid ${colors.border}`,
                     display: 'flex',
+                    flexDirection: { xs: 'column-reverse', sm: 'row' },
                     justifyContent: 'space-between',
-                    alignItems: 'center'
+                    alignItems: { xs: 'stretch', sm: 'center' },
+                    gap: { xs: 1.2, sm: 1 }
                 }}
             >
                 <Typography variant="caption" sx={{ color: colors.textSecondary, fontWeight: 600 }}>

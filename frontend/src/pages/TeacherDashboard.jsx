@@ -288,7 +288,7 @@ export default function TeacherDashboard() {
         : 0;
 
     return (
-        <Container maxWidth="xl" sx={{ py: 3, pb: 8 }}>
+        <Container maxWidth="xl" sx={{ py: { xs: 2, sm: 3 }, px: { xs: 1.5, sm: 3 }, pb: 8 }}>
             {/* ── Top Header ── */}
             <Paper sx={{
                 p: { xs: 2.5, md: 3 },
@@ -330,8 +330,8 @@ export default function TeacherDashboard() {
                     </Box>
 
                     {/* Right: Month Selector & Actions */}
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-                        <FormControl size="small" sx={{ minWidth: 150 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, flexWrap: 'wrap', width: { xs: '100%', md: 'auto' } }}>
+                        <FormControl size="small" sx={{ minWidth: 140, flex: { xs: '1 1 100%', sm: '0 0 auto' } }}>
                             <Select
                                 value={selectedMonth}
                                 onChange={(e) => setSelectedMonth(e.target.value)}
@@ -355,6 +355,7 @@ export default function TeacherDashboard() {
                             startIcon={<Bolt />}
                             onClick={() => setQuickAttendanceOpen(true)}
                             sx={{
+                                flex: { xs: '1 1 auto', sm: '0 0 auto' },
                                 borderRadius: '12px',
                                 bgcolor: '#d4af37',
                                 color: '#060a14',
@@ -374,6 +375,7 @@ export default function TeacherDashboard() {
                             startIcon={<QrCodeScanner />}
                             onClick={() => navigate('/qr-scanner')}
                             sx={{
+                                flex: { xs: '1 1 auto', sm: '0 0 auto' },
                                 borderRadius: '12px',
                                 bgcolor: '#f59e0b',
                                 color: '#fff',
@@ -545,13 +547,16 @@ export default function TeacherDashboard() {
                 <Tabs
                     value={activeTab}
                     onChange={(e, val) => setActiveTab(val)}
+                    variant="scrollable"
+                    scrollButtons="auto"
+                    allowScrollButtonsMobile
                     textColor="primary"
                     indicatorColor="primary"
                     sx={{
                         '& .MuiTab-root': {
                             textTransform: 'none',
                             fontWeight: 700,
-                            fontSize: '15px',
+                            fontSize: { xs: '13.5px', sm: '15px' },
                             minHeight: 48
                         }
                     }}

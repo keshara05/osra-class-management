@@ -4,6 +4,7 @@ const subjectController = require('../controllers/subjectController');
 
 router.get('/subjects', subjectController.getAllSubjects);
 router.post('/subjects', subjectController.createSubject);
+router.put('/subjects', subjectController.updateSubject);
 router.put('/subjects/:subjectName', subjectController.updateSubject);
 router.delete('/subjects/:subjectName', subjectController.deleteSubject);
 

@@ -59,34 +59,55 @@ exports.createSubject = async (req, res) => {
 exports.updateSubject = async (req, res) => {
     try {
         const { subjectName } = req.params;
-        const { name, description, color, fee, feeType, classDaysCount, gradeSchedules, teacherName, teacherDescription, teacherImage } = req.body;
+        const { id, originalName, name, description, color, fee, feeType, classDaysCount, gradeSchedules, teacherName, teacherDescription, teacherImage } = req.body;
 
-        const updateData = {};
-        if (name !== undefined) updateData.name = name;
-        if (description !== undefined) updateData.description = description;
-        if (color !== undefined) updateData.color = color;
-        if (fee !== undefined) updateData.fee = fee;
-        if (feeType !== undefined) updateData.feeType = feeType;
-        if (classDaysCount !== undefined) updateData.classDaysCount = classDaysCount;
-        if (gradeSchedules !== undefined) updateData.gradeSchedules = gradeSchedules;
+        const targetName = originalName || subjectName;
+        let existingSubject = null;
 
-        const subject = await Subject.findOneAndUpdate({ name: subjectName }, updateData, { new: true });
+        if (id) {
+            existingSubject = await Subject.findById(id);
+        }
+        if (!existingSubject && targetName) {
+            existingSubject = await Subject.findOne({ name: targetName });
+            if (!existingSubject) {
+                const escaped = targetName.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                existingSubject = await Subject.findOne({ name: { $regex: new RegExp(`^\\s*${escaped}\\s*$`, 'i') } });
+            }
+        }
 
-        if (!subject) {
+        if (!existingSubject) {
             return res.status(404).json({ message: 'Subject not found' });
         }
 
+        const previousName = existingSubject.name;
+        const updateData = {};
+        if (name !== undefined && String(name).trim() !== '') updateData.name = String(name).trim();
+        if (description !== undefined) updateData.description = description;
+        if (color !== undefined) updateData.color = color;
+        if (fee !== undefined && fee !== null && fee !== '') {
+            const parsedFee = Number(fee);
+            if (!Number.isNaN(parsedFee)) updateData.fee = parsedFee;
+        }
+        if (feeType !== undefined) updateData.feeType = feeType;
+        if (classDaysCount !== undefined && classDaysCount !== null && classDaysCount !== '') {
+            const parsedDays = parseInt(classDaysCount, 10);
+            if (!Number.isNaN(parsedDays)) updateData.classDaysCount = parsedDays;
+        }
+        if (gradeSchedules !== undefined) updateData.gradeSchedules = gradeSchedules;
+
+        const subject = await Subject.findByIdAndUpdate(existingSubject._id, updateData, { new: true });
+
         // Cascade rename assignedSubject for teachers and student enrollments
-        if (name && name !== subjectName) {
+        if (updateData.name && updateData.name !== previousName) {
             await User.updateMany(
-                { role: 'teacher', assignedSubject: subjectName },
-                { assignedSubject: name }
+                { role: 'teacher', assignedSubject: previousName },
+                { assignedSubject: updateData.name }
             );
 
             await Student.updateMany(
-                { "enrollments.subject": subjectName },
-                { "$set": { "enrollments.$[elem].subject": name } },
-                { arrayFilters: [{ "elem.subject": subjectName }] }
+                { "enrollments.subject": previousName },
+                { "$set": { "enrollments.$[elem].subject": updateData.name } },
+                { arrayFilters: [{ "elem.subject": previousName }] }
             );
         }
 
@@ -94,7 +115,7 @@ exports.updateSubject = async (req, res) => {
         if (teacherName !== undefined) {
             // Unassign previous teachers who had this subject
             await User.updateMany(
-                { role: 'teacher', assignedSubject: { $in: [subjectName, subject.name] }, username: { $ne: teacherName } },
+                { role: 'teacher', assignedSubject: { $in: [previousName, subject.name] }, username: { $ne: teacherName } },
                 { $unset: { assignedSubject: "" } }
             );
 

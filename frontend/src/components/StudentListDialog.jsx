@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-    Typography, Box, Avatar, InputAdornment, TextField, Chip, IconButton
+    Typography, Box, Avatar, InputAdornment, TextField, Chip, IconButton, useTheme, useMediaQuery
 } from '@mui/material';
 import { Search, CheckCircle, Cancel, RadioButtonUnchecked, Close } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,8 @@ import { setupPdfFont, getTranslatedMonth, formatDate } from '../utils/pdfUtils'
 
 const StudentListDialog = ({ open, onClose, classData }) => {
     const { t, i18n } = useTranslation();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [searchTerm, setSearchTerm] = useState('');
 
     if (!classData) return null;
@@ -202,14 +204,22 @@ const StudentListDialog = ({ open, onClose, classData }) => {
             onClose={onClose}
             maxWidth="md"
             fullWidth
+            fullScreen={isMobile}
             PaperProps={{
-                sx: { borderRadius: 4 }
+                sx: { borderRadius: isMobile ? 0 : 4 }
             }}
         >
-            <DialogTitle sx={{ fontWeight: 'bold', pb: 1 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                    <Typography variant="h5">{name}</Typography>
-                    <Chip label={`${students.length} ${t('students')}`} color="primary" size="small" />
+            <DialogTitle sx={{ fontWeight: 'bold', pb: 1, px: { xs: 2, sm: 3 } }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, gap: 1 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 800, fontSize: { xs: '1.1rem', sm: '1.4rem' } }}>{name}</Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Chip label={`${students.length} ${t('students')}`} color="primary" size="small" />
+                        {isMobile && (
+                            <IconButton size="small" onClick={onClose} aria-label="close">
+                                <Close fontSize="small" />
+                            </IconButton>
+                        )}
+                    </Box>
                 </Box>
                 <TextField
                     fullWidth
@@ -250,25 +260,25 @@ const StudentListDialog = ({ open, onClose, classData }) => {
                             <Typography color="text.secondary">{t('no_students')}</Typography>
                         </Box>
                     ) : (
-                        <TableContainer sx={{ maxHeight: '60vh', overflowX: 'auto' }}>
-                            <Table stickyHeader size="small" sx={{ minWidth: 420 }}>
+                        <TableContainer sx={{ maxHeight: isMobile ? 'none' : '60vh', overflowX: 'auto' }}>
+                            <Table stickyHeader size="small" sx={{ minWidth: { xs: 320, sm: 420 } }}>
                                 <TableHead>
                                     <TableRow>
-                                        <TableCell>{t('student_name')}</TableCell>
-                                        <TableCell align="center">{t('fee_status')}</TableCell>
-                                        <TableCell align="center">{t('attendance_month')}</TableCell>
+                                        <TableCell sx={{ px: { xs: 1, sm: 2 } }}>{t('student_name')}</TableCell>
+                                        <TableCell align="center" sx={{ px: { xs: 0.5, sm: 2 } }}>{t('fee_status')}</TableCell>
+                                        <TableCell align="center" sx={{ px: { xs: 0.5, sm: 2 } }}>{t('attendance_month')}</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
                                     {filteredStudents.map((student) => (
                                         <TableRow key={student.id} hover>
-                                            <TableCell>
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                                    <Avatar sx={{ bgcolor: 'secondary.main', width: 32, height: 32, fontSize: 14 }}>
+                                            <TableCell sx={{ px: { xs: 1, sm: 2 } }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
+                                                    <Avatar sx={{ display: { xs: 'none', sm: 'flex' }, bgcolor: 'secondary.main', width: 32, height: 32, fontSize: 14 }}>
                                                         {student.name.charAt(0)}
                                                     </Avatar>
                                                     <Box>
-                                                        <Typography variant="body2" fontWeight="600">
+                                                        <Typography variant="body2" fontWeight="600" sx={{ wordBreak: 'break-word' }}>
                                                             {student.name}
                                                         </Typography>
                                                         <Typography variant="caption" color="text.secondary">
@@ -277,17 +287,17 @@ const StudentListDialog = ({ open, onClose, classData }) => {
                                                     </Box>
                                                 </Box>
                                             </TableCell>
-                                            <TableCell align="center">
+                                            <TableCell align="center" sx={{ px: { xs: 0.5, sm: 2 } }}>
                                                 <Chip
                                                     label={student.isFreeCard ? "Free Card" : (student.feePaid ? t('paid') : t('not_paid'))}
                                                     color={student.isFreeCard ? "secondary" : (student.feePaid ? "success" : "error")}
                                                     size="small"
                                                     variant={student.isFreeCard || student.feePaid ? "filled" : "outlined"}
-                                                    sx={{ minWidth: 80, fontWeight: 600, bgcolor: student.isFreeCard ? '#a855f7' : undefined }}
+                                                    sx={{ minWidth: { xs: 64, sm: 80 }, fontSize: { xs: '0.7rem', sm: '0.75rem' }, fontWeight: 600, bgcolor: student.isFreeCard ? '#a855f7' : undefined }}
                                                 />
                                             </TableCell>
-                                            <TableCell align="center">
-                                                <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+                                            <TableCell align="center" sx={{ px: { xs: 0.5, sm: 2 } }}>
+                                                <Box sx={{ display: 'flex', justifyContent: 'center', gap: { xs: 0.4, sm: 1 } }}>
                                                     {[0, 1, 2, 3].map(weekRef => (
                                                         <Box key={weekRef} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                                             <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>W{weekRef + 1}</Typography>

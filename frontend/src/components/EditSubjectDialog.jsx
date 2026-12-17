@@ -154,7 +154,7 @@ export default function EditSubjectDialog({
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'fee' || name === 'classDaysCount' ? Number(value) : value
+      [name]: value
     }));
   };
 
@@ -199,8 +199,12 @@ export default function EditSubjectDialog({
     try {
       if (isEditing) {
         await axios.put(
-          `${API_BASE_URL}/api/subjects/${encodeURIComponent(subject.name)}`,
-          payload
+          `${API_BASE_URL}/api/subjects`,
+          {
+            id: subject._id,
+            originalName: subject.name,
+            ...payload
+          }
         );
       } else {
         await axios.post(`${API_BASE_URL}/api/subjects`, payload);
