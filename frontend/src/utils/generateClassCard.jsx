@@ -2,6 +2,20 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import html2canvas from 'html2canvas';
 import QRCode from 'react-qr-code';
+import osraLogo from '../assets/logo.jpg';
+
+const waitForImages = async (container) => {
+  const images = Array.from(container.querySelectorAll('img'));
+  await Promise.all(
+    images.map((img) => {
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+      return new Promise((resolve) => {
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    })
+  );
+};
 
 const ClassCard = ({ student }) => {
   return (
@@ -27,16 +41,23 @@ const ClassCard = ({ student }) => {
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: 'auto' }}>
           <div style={{
-            width: '60px',
-            height: '60px',
+            width: '74px',
+            height: '74px',
             borderRadius: '16px',
-            background: 'linear-gradient(135deg, #d4af37, #aa820a)',
+            overflow: 'hidden',
+            border: '2px solid #d4af37',
+            background: '#0f172a',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 8px 20px rgba(212,175,55,0.35)'
+            boxShadow: '0 8px 20px rgba(15,23,42,0.18)',
+            flexShrink: 0
           }}>
-            <span style={{ fontSize: '32px', fontWeight: 900, color: 'white' }}>O</span>
+            <img
+              src={osraLogo}
+              alt="OSRA Logo"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
           </div>
           <div>
             <h1 style={{ margin: 0, fontSize: '38px', fontWeight: 900, letterSpacing: '-1px', color: '#18181b' }}>OSRA</h1>
@@ -158,9 +179,10 @@ export const generateClassCard = async (student) => {
       const root = createRoot(container);
       root.render(<ClassCard student={student} />);
 
-      // Wait for React to render and fonts to apply
+      // Wait for React to render, images and fonts to apply
       setTimeout(async () => {
         try {
+          await waitForImages(container);
           const canvas = await html2canvas(container.firstChild, {
             scale: 2, // High res
             useCORS: true,
@@ -201,30 +223,60 @@ export const generateAllClassCardsPDF = async (students, prefixName) => {
   // Import jsPDF dynamically to avoid bloat if not used
   const { jsPDF } = await import('jspdf');
 
+  // A4 Portrait (210mm x 297mm) - 8 cards per sheet (2 columns x 4 rows)
+  const PAGE_WIDTH = 210;
+  const PAGE_HEIGHT = 297;
+  const COLS = 2;
+  const ROWS = 4;
+  const CARDS_PER_PAGE = COLS * ROWS;
+
+  const GAP_X = 4; // mm between columns
+  const GAP_Y = 8; // mm between rows
+  const MARGIN_X = 6; // mm left/right margin
+
+  // Preserve exact 1000:600 (5:3) card aspect ratio
+  const CARD_WIDTH = (PAGE_WIDTH - MARGIN_X * 2 - GAP_X * (COLS - 1)) / COLS; // 97mm
+  const CARD_HEIGHT = CARD_WIDTH * (600 / 1000); // 58.2mm
+
+  // Vertically center the 4 rows on the A4 sheet
+  const TOTAL_GRID_HEIGHT = ROWS * CARD_HEIGHT + (ROWS - 1) * GAP_Y; // 256.8mm
+  const MARGIN_Y = (PAGE_HEIGHT - TOTAL_GRID_HEIGHT) / 2; // 20.1mm
+
   return new Promise(async (resolve, reject) => {
+    const container = document.createElement('div');
+    container.style.position = 'absolute';
+    container.style.top = '-9999px';
+    container.style.left = '-9999px';
+    document.body.appendChild(container);
+
+    const root = createRoot(container);
+
     try {
       const pdf = new jsPDF({
-        orientation: 'landscape',
-        unit: 'px',
-        format: [1000, 600]
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
       });
-
-      const container = document.createElement('div');
-      container.style.position = 'absolute';
-      container.style.top = '-9999px';
-      container.style.left = '-9999px';
-      document.body.appendChild(container);
-
-      const root = createRoot(container);
 
       for (let i = 0; i < students.length; i++) {
         const student = students[i];
+        const slotIndex = i % CARDS_PER_PAGE;
+
+        if (i > 0 && slotIndex === 0) {
+          pdf.addPage('a4', 'portrait');
+        }
+
+        const col = slotIndex % COLS;
+        const row = Math.floor(slotIndex / COLS);
+        const x = MARGIN_X + col * (CARD_WIDTH + GAP_X);
+        const y = MARGIN_Y + row * (CARD_HEIGHT + GAP_Y);
 
         // Render current student
-        await new Promise(r => {
+        await new Promise((r) => {
           root.render(<ClassCard student={student} />);
-          setTimeout(r, 800); // give it time to render and fonts to load
+          setTimeout(r, 250);
         });
+        await waitForImages(container);
 
         const canvas = await html2canvas(container.firstChild, {
           scale: 2,
@@ -234,11 +286,13 @@ export const generateAllClassCardsPDF = async (students, prefixName) => {
         });
 
         const imgData = canvas.toDataURL('image/png');
+        pdf.addImage(imgData, 'PNG', x, y, CARD_WIDTH, CARD_HEIGHT, undefined, 'FAST');
 
-        if (i > 0) {
-          pdf.addPage([1000, 600], 'landscape');
-        }
-        pdf.addImage(imgData, 'PNG', 0, 0, 1000, 600);
+        // Subtle dashed cut guide around each card
+        pdf.setDrawColor(170, 170, 170);
+        pdf.setLineWidth(0.25);
+        pdf.setLineDashPattern([2, 2], 0);
+        pdf.rect(x, y, CARD_WIDTH, CARD_HEIGHT);
       }
 
       root.unmount();
@@ -247,6 +301,8 @@ export const generateAllClassCardsPDF = async (students, prefixName) => {
       pdf.save(`${prefixName}_All_ID_Cards.pdf`);
       resolve();
     } catch (error) {
+      root.unmount();
+      if (document.body.contains(container)) document.body.removeChild(container);
       console.error('Error generating batch PDF', error);
       alert("Error generating PDF cards");
       reject(error);
