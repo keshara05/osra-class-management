@@ -1166,6 +1166,7 @@ export default function ViewStudents() {
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
+  const [printingAll, setPrintingAll] = useState(false);
 
   const [editingStudent, setEditingStudent] = useState(null);
   const [editingSubject, setEditingSubject] = useState(null);
@@ -1267,6 +1268,34 @@ export default function ViewStudents() {
     } catch (e) { console.error(e); }
     finally { if (!background) setLoading(false); }
   }, [page, search, selectedGrade, selectedSubject]);
+
+  // ── Fetch ALL students in current grade/subject for bulk ID card PDF ──
+  const handlePrintAllCards = async () => {
+    if (printingAll) return;
+    setPrintingAll(true);
+    try {
+      const r = await axios.get(`${API_BASE_URL}/api/students`, {
+        params: {
+          page: 1,
+          limit: 10000,
+          grade: selectedGrade,
+          subject: selectedSubject
+        }
+      });
+      const allStudents = r.data?.students || [];
+      if (allStudents.length === 0) {
+        alert('No students to generate cards for.');
+        return;
+      }
+      const prefix = `${selectedGrade}${selectedSubject ? `_${selectedSubject}` : ''}`;
+      await generateAllClassCardsPDF(allStudents, prefix);
+    } catch (err) {
+      console.error('Error fetching all students for ID cards:', err);
+      alert('Failed to fetch all students for ID cards.');
+    } finally {
+      setPrintingAll(false);
+    }
+  };
 
   // ── Effects (same as original) ──
   useEffect(() => {
@@ -1635,7 +1664,8 @@ export default function ViewStudents() {
                 {selectedGrade && (
                   <button
                     className="action-btn"
-                    onClick={() => generateAllClassCardsPDF(students, `${selectedGrade}${selectedSubject ? `_${selectedSubject}` : ''}`)}
+                    disabled={printingAll}
+                    onClick={handlePrintAllCards}
                     style={{
                       background: 'linear-gradient(135deg, #f5d77f 0%, #d4af37 50%, #aa820a 100%)',
                       color: '#060a14',
@@ -1648,11 +1678,13 @@ export default function ViewStudents() {
                       boxShadow: '0 4px 16px rgba(212,175,55,0.38)',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '8px'
+                      gap: '8px',
+                      opacity: printingAll ? 0.7 : 1,
+                      cursor: printingAll ? 'wait' : 'pointer'
                     }}
                   >
                     <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                    <span>PRINT ALL ID CARDS</span>
+                    <span>{printingAll ? 'GENERATING...' : 'PRINT ALL ID CARDS'}</span>
                   </button>
                 )}
               </div>
