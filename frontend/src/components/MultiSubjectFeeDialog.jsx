@@ -16,7 +16,6 @@ import { generateBillPDF } from '../utils/generateBillPDF';
 import { getEffectiveSubjectFee, hasFiveClassDiscount } from '../utils/feeHelper';
 
 const monthsListEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const monthsListSi = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
 
 export const openWhatsAppDirect = (mobile, message) => {
     if (!mobile) return;
@@ -372,7 +371,7 @@ export default function MultiSubjectFeeDialog({
                                 fullWidth
                                 variant="outlined"
                                 startIcon={<PictureAsPdf />}
-                                onClick={() => generateBillPDF(receiptData.transaction, language)}
+                                onClick={() => generateBillPDF(receiptData.transaction, 'en')}
                                 sx={{
                                     borderRadius: '12px', py: 1.2, textTransform: 'none', fontWeight: 700,
                                     color: '#06b6d4', borderColor: 'rgba(6,182,212,0.4)',
@@ -397,11 +396,11 @@ export default function MultiSubjectFeeDialog({
                         <Box>
                             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                                 <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', color: isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.45)' }}>
-                                    Select Month / මාසය තෝරන්න:
+                                    Select Month:
                                 </Typography>
                                 <Chip
                                     icon={<CalendarMonth sx={{ fontSize: '14px !important' }} />}
-                                    label={language === 'si' ? monthsListSi[selectedMonth] : monthsListEn[selectedMonth]}
+                                    label={monthsListEn[selectedMonth]}
                                     size="small"
                                     color="primary"
                                     variant="outlined"
@@ -442,9 +441,7 @@ export default function MultiSubjectFeeDialog({
                             {((student.enrollments || []).length > 0 &&
                                 (student.enrollments || []).every(e => isNotEnrolledInMonth(e, student, selectedMonth))) && (
                                 <Alert severity="info" sx={{ mt: 1, py: 0.2, px: 1.5, borderRadius: '10px', fontSize: '0.78rem', background: isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.06)' }}>
-                                    {language === 'si'
-                                        ? "මෙම මාසය වන විට සිසුවා ආයතනයට සම්බන්ධ වී නොමැත (ලියාපදිංචියට පෙර මාසයකි)."
-                                        : "Student was not yet enrolled in any subject in this month (Pre-enrollment month)."}
+                                    Student was not yet enrolled in any subject in this month (Pre-enrollment month).
                                 </Alert>
                             )}
                         </Box>
