@@ -2,6 +2,7 @@ const TeacherPayment = require('../models/TeacherPayment');
 const Student = require('../models/Student');
 const Subject = require('../models/Subject');
 const User = require('../models/User');
+const { getEffectiveSubjectFee } = require('../utils/feeHelper');
 
 exports.getPaymentStats = async (req, res) => {
     try {
@@ -45,16 +46,17 @@ exports.getPaymentStats = async (req, res) => {
 
                 const record = enrollment.monthlyRecords.find(r => r.monthIndex === monthIndex);
                 if (record) {
+                    const effectiveFee = getEffectiveSubjectFee(student, subject.fee || 0);
                     if (subject.feeType === 'daily') {
                         const paidDays = record.dailyFeesPaid ? record.dailyFeesPaid.filter(Boolean).length : 0;
-                        totalCollected += paidDays * (subject.fee || 0);
+                        totalCollected += paidDays * effectiveFee;
                         if (paidDays > 0) {
                             paidCount++;
                         }
                     } else {
                         if (record.feePaid) {
                             paidCount++;
-                            totalCollected += (subject.fee || 0);
+                            totalCollected += effectiveFee;
                         }
                     }
                 }
@@ -181,12 +183,13 @@ exports.fixFees = async (req, res) => {
 
                     const record = enrollment.monthlyRecords.find(r => r.monthIndex === monthIndex);
                     if (record) {
+                        const effectiveFee = getEffectiveSubjectFee(student, subject.fee || 0);
                         if (subject.feeType === 'daily') {
                             const paidDays = record.dailyFeesPaid ? record.dailyFeesPaid.filter(Boolean).length : 0;
-                            correctTotal += paidDays * subject.fee;
+                            correctTotal += paidDays * effectiveFee;
                         } else {
                             if (record.feePaid) {
-                                correctTotal += subject.fee;
+                                correctTotal += effectiveFee;
                             }
                         }
                     }

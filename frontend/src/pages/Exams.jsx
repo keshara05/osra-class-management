@@ -218,7 +218,7 @@ export default function Exams({ isTeacherView = false }) {
     try {
       const { data } = await axios.post(
         `${API_BASE_URL}/api/exams/${selectedExam._id}/send-sms`,
-        { language: 'si' },
+        { language: 'en' },
         { headers: { Authorization: `Bearer ${getToken()}` } }
       );
       toast.success(`Dispatched ${data.sent} result SMS successfully!`);

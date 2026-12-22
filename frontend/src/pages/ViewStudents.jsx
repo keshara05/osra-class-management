@@ -8,6 +8,7 @@ import MultiSubjectFeeDialog, { isNotEnrolledInMonth } from '../components/Multi
 import FeeRemindersDialog from '../components/FeeRemindersDialog';
 import { generateFeeReport } from '../utils/generateFeeReport';
 import { generateClassCard, generateAllClassCardsPDF } from '../utils/generateClassCard';
+import { getEffectiveSubjectFee } from '../utils/feeHelper';
 import { useTranslation } from 'react-i18next';
 
 // ─── Global Styles ─────────────────────────────────────────────────────────
@@ -755,13 +756,13 @@ function StudentRow({ student, onUpdate, onEdit, subjectColors, onOpenFeeModal }
           else if (mobile.startsWith('94') && mobile.length === 11) mobile = '0' + mobile.slice(2);
           else if (mobile.length === 9 && mobile.startsWith('7')) mobile = '0' + mobile;
 
-          const monthsList = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
+          const monthsList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
           const monthName = monthsList[monthIndex];
-          const weeksList = ["1 වන සතිය", "2 වන සතිය", "3 වන සතිය", "4 වන සතිය", "5 වන සතිය"];
-          const weekName = weeksList[weekIndex];
-          const feeAmount = subjectColors?.[subjectName]?.fee || 0;
+          const weeksList = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"];
+          const weekName = weeksList[weekIndex] || `Week ${weekIndex + 1}`;
+          const feeAmount = getEffectiveSubjectFee(student, subjectColors?.[subjectName]?.fee || 0);
 
-          const message = `ආයුබෝවන් ${student.name},\nඔබගේ ${subjectName} පන්තියේ ${monthName} (${weekName}) ගාස්තුව (රු. ${feeAmount.toLocaleString()}) සාර්ථකව ලැබී ඇත.\nස්තූතියි!\nOsra Education Institute`;
+          const message = `Hello ${student.name},\nYour ${subjectName} class fee for ${monthName} (${weekName}) of Rs. ${feeAmount.toLocaleString()} has been received.\nThank you!\nOsra Education Institute`;
 
           const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
           const sep = isIOS ? '&' : '?';
@@ -839,7 +840,7 @@ function StudentRow({ student, onUpdate, onEdit, subjectColors, onOpenFeeModal }
     else if (mobile.length === 9 && !mobile.startsWith('94')) mobile = '94' + mobile;
 
     const nowMonth = new Date().getMonth();
-    const monthsList = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
+    const monthsList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const monthName = monthsList[nowMonth];
 
     const paidList = [];
@@ -849,20 +850,20 @@ function StudentRow({ student, onUpdate, onEdit, subjectColors, onOpenFeeModal }
       if (e.isFreeCard) return;
       if (isNotEnrolledInMonth(e, student, nowMonth)) return;
       const rec = (e.monthlyRecords || []).find(r => r.monthIndex === nowMonth);
-      const feeAmount = subjectColors?.[e.subject]?.fee || 0;
-      const str = `- ${e.subject} (රු. ${feeAmount})`;
+      const feeAmount = getEffectiveSubjectFee(student, subjectColors?.[e.subject]?.fee || 0);
+      const str = `- ${e.subject} (Rs. ${feeAmount})`;
       if (rec && rec.feePaid) paidList.push(str);
       else pendingList.push(str);
     });
 
-    let msg = `ආයුබෝවන් ${student.name},\n${monthName} මාසයේ පන්ති ගාස්තු විස්තරය:\n\n`;
+    let msg = `Hello ${student.name},\nClass fee summary for ${monthName}:\n\n`;
     if (paidList.length > 0) {
-      msg += `🟢 ගෙවා ඇති පන්ති:\n${paidList.join('\n')}\n\n`;
+      msg += `🟢 Paid Classes:\n${paidList.join('\n')}\n\n`;
     }
     if (pendingList.length > 0) {
-      msg += `🔴 ගෙවිය යුතු පන්ති:\n${pendingList.join('\n')}\n\n`;
+      msg += `🔴 Pending Classes:\n${pendingList.join('\n')}\n\n`;
     }
-    msg += `ස්තූතියි!\nOsra Education Institute`;
+    msg += `Thank you!\nOsra Education Institute`;
 
     window.open(`https://wa.me/${mobile}?text=${encodeURIComponent(msg)}`, '_blank');
   };

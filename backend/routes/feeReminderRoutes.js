@@ -3,6 +3,7 @@ const router = express.Router();
 const Student = require('../models/Student');
 const Subject = require('../models/Subject');
 const { sendSMS } = require('../utils/smsHelper');
+const { getEffectiveSubjectFee } = require('../utils/feeHelper');
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTH_NAMES_SINHALA = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
@@ -50,7 +51,8 @@ router.get('/unpaid', async (req, res) => {
                 if (enrollYear === targetYear && targetMonth < enrollMonth) continue;
 
                 const subInfo = subjectMap[enrollment.subject];
-                const feeAmount = (subInfo && subInfo.fee) ? subInfo.fee : 1000;
+                const baseFee = (subInfo && subInfo.fee) ? subInfo.fee : 1000;
+                const feeAmount = getEffectiveSubjectFee(student, baseFee);
                 const isDaily = subInfo && subInfo.feeType === 'daily';
 
                 const record = (enrollment.monthlyRecords || []).find(r => r.monthIndex === targetMonth);

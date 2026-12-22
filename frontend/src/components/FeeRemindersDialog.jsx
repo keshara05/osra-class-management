@@ -82,11 +82,7 @@ export default function FeeRemindersDialog({ open, onClose }) {
     const [selectedStudentIds, setSelectedStudentIds] = useState(new Set());
     const [sentStudentIds, setSentStudentIds] = useState(new Set());
 
-    // Message template
-    const [language, setLanguage] = useState('si');
-    const [customTemplateSi, setCustomTemplateSi] = useState(
-        'ඔස්රා ආයතනයේ සිහිකැඳවීමයි: {studentName} සිසුවාගේ {monthName} මාසය සඳහා {subjects} පන්ති ගාස්තුව (රු. {totalDue}) තවමත් ගෙවා නොමැත. කරුණාකර හැකි ඉක්මනින් ගෙවීමට කටයුතු කරන්න. ස්තූතියි! - Osra Institute'
-    );
+    // Message template (English)
     const [customTemplateEn, setCustomTemplateEn] = useState(
         'Osra Institute Reminder: Class fee of Rs. {totalDue} for {subjects} ({monthName}) for student {studentName} is pending. Please settle at your earliest convenience. Thank you! - Osra Institute'
     );
@@ -164,12 +160,11 @@ export default function FeeRemindersDialog({ open, onClose }) {
 
     // Format message for a student
     const generateMessage = (student) => {
-        const template = language === 'si' ? customTemplateSi : customTemplateEn;
         const monthObj = MONTH_OPTIONS.find(m => m.index === selectedMonth) || MONTH_OPTIONS[0];
-        const monthText = language === 'si' ? monthObj.si : monthObj.name;
+        const monthText = monthObj.name;
         const subjectNames = student.unpaidSubjects.map(s => s.subject).join(', ');
 
-        return template
+        return customTemplateEn
             .replace(/{studentName}/g, student.name)
             .replace(/{monthName}/g, monthText)
             .replace(/{subjects}/g, subjectNames)
@@ -454,47 +449,19 @@ export default function FeeRemindersDialog({ open, onClose }) {
                 <Paper variant="outlined" sx={{ p: 2, bgcolor: 'background.default' }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                         <Typography variant="subtitle2" fontWeight="bold">
-                            SMS Message Template
+                            SMS Message Template (English)
                         </Typography>
-                        <Stack direction="row" spacing={1}>
-                            <Button
-                                size="small"
-                                variant={language === 'si' ? 'contained' : 'outlined'}
-                                onClick={() => setLanguage('si')}
-                            >
-                                සිංහල
-                            </Button>
-                            <Button
-                                size="small"
-                                variant={language === 'en' ? 'contained' : 'outlined'}
-                                onClick={() => setLanguage('en')}
-                            >
-                                English
-                            </Button>
-                        </Stack>
                     </Box>
 
-                    {language === 'si' ? (
-                        <TextField
-                            fullWidth
-                            multiline
-                            rows={3}
-                            size="small"
-                            value={customTemplateSi}
-                            onChange={(e) => setCustomTemplateSi(e.target.value)}
-                            helperText="Tags: {studentName}, {monthName}, {subjects}, {totalDue}"
-                        />
-                    ) : (
-                        <TextField
-                            fullWidth
-                            multiline
-                            rows={3}
-                            size="small"
-                            value={customTemplateEn}
-                            onChange={(e) => setCustomTemplateEn(e.target.value)}
-                            helperText="Tags: {studentName}, {monthName}, {subjects}, {totalDue}"
-                        />
-                    )}
+                    <TextField
+                        fullWidth
+                        multiline
+                        rows={3}
+                        size="small"
+                        value={customTemplateEn}
+                        onChange={(e) => setCustomTemplateEn(e.target.value)}
+                        helperText="Tags: {studentName}, {monthName}, {subjects}, {totalDue}"
+                    />
 
                     {previewMessage && (
                         <Box sx={{ mt: 1.5, p: 1.5, borderRadius: 1, bgcolor: '#f0fdf4', border: '1px solid #bbf7d0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1 }}>

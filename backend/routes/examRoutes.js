@@ -197,8 +197,6 @@ router.post('/exams/:id/send-sms', async (req, res) => {
                     .replace(/{grade}/g, item.grade || '')
                     .replace(/{rank}/g, item.rank || 'N/A')
                     .replace(/{total}/g, rankedExam.totalRanked || '');
-            } else if (language === 'si') {
-                msg = `Osra විභාග ලකුණු:\n${student.name} සිසුවාගේ ${subjectName} (${exam.title}) විභාගයේ ලකුණු: ${item.marks}/${maxMarks} (ශ්‍රේණිය: ${item.grade || 'N/A'}, පන්ති ස්ථානය: #${item.rank || 'N/A'}/${rankedExam.totalRanked}). සුබ පැතුම්! - Osra Education Institute`;
             } else {
                 msg = `Osra Exam Result:\n${student.name} scored ${item.marks}/${maxMarks} (Grade: ${item.grade || 'N/A'}, Rank: #${item.rank || 'N/A'}/${rankedExam.totalRanked}) for ${subjectName} (${exam.title}). Best regards! - Osra Education Institute`;
             }

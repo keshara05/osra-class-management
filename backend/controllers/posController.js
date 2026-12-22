@@ -94,46 +94,13 @@ exports.processCheckout = async (req, res) => {
 
         await transaction.save();
 
-        // 3. Prepare WhatsApp & SMS Message (Sinhala or English)
+        // 3. Prepare WhatsApp & SMS Message (English)
         let waMessage = '';
         let smsMessage = '';
 
         if (req.body.customMessage) {
             smsMessage = req.body.customMessage;
             waMessage = req.body.customMessage;
-        } else if (req.body.language === 'si') {
-            const sinhalaMonths = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
-            smsMessage = `Osra Institute ලදුපත:\nසිසුවා: ${student.name} (${student.indexNumber})\nඅංකය: ${transactionId}\n`;
-            items.forEach(item => {
-                if (item.itemType === 'tute' || item.term !== undefined) {
-                    const termNameSi = parseInt(item.term, 10) === 1 ? '1 වන වාරය (Term 1)' : parseInt(item.term, 10) === 2 ? '2 වන වාරය (Term 2)' : '3 වන වාරය (Term 3)';
-                    smsMessage += `- ${item.subject} (${termNameSi} Tute): රු. ${item.amount}\n`;
-                } else {
-                    const sMonth = item.month !== undefined && sinhalaMonths[item.month] ? sinhalaMonths[item.month] : item.monthName;
-                    const weekText = item.weekName ? ` - ${item.weekName}` : '';
-                    smsMessage += `- ${item.subject} (${sMonth}${weekText}): රු. ${item.amount}\n`;
-                }
-            });
-            smsMessage += `මුළු මුදල: රු. ${totalAmount.toLocaleString()}\nදිනය: ${new Date().toLocaleDateString()}\nස්තූතියි! Osra Education Institute`;
-
-            waMessage = `✅ *ලදුපත - Osra Education Institute*\n---------------------------------\n`;
-            waMessage += `*සිසුවා:* ${student.name}\n`;
-            waMessage += `*Index:* ${student.indexNumber}\n`;
-            waMessage += `*ලදුපත් අංකය:* ${transactionId}\n`;
-            waMessage += `*දිනය:* ${new Date().toLocaleDateString()}\n\n`;
-            waMessage += `*අයිතම:*\n`;
-            items.forEach(item => {
-                if (item.itemType === 'tute' || item.term !== undefined) {
-                    const termNameSi = parseInt(item.term, 10) === 1 ? '1 වන වාරය (Term 1)' : parseInt(item.term, 10) === 2 ? '2 වන වාරය (Term 2)' : '3 වන වාරය (Term 3)';
-                    waMessage += `- ${item.subject} (${termNameSi} Tute): රු. ${item.amount}\n`;
-                } else {
-                    const sMonth = item.month !== undefined && sinhalaMonths[item.month] ? sinhalaMonths[item.month] : item.monthName;
-                    const weekText = item.weekName ? ` - ${item.weekName}` : '';
-                    waMessage += `- ${item.subject} (${sMonth}${weekText}): රු. ${item.amount}\n`;
-                }
-            });
-            waMessage += `\n*මුළු මුදල: රු. ${totalAmount.toFixed(2)}*\n---------------------------------\n`;
-            waMessage += `ස්තූතියි!\nOsra Education Institute\nදුරකථන: +94789232752`;
         } else {
             smsMessage = `Osra Institute Receipt:\nStudent: ${student.name} (${student.indexNumber})\nReceipt: ${transactionId}\n`;
             items.forEach(item => {

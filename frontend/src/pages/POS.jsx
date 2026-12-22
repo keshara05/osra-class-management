@@ -16,6 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../config';
 import { generateBillPDF } from '../utils/generateBillPDF';
 import { isNotEnrolledInMonth } from '../components/MultiSubjectFeeDialog';
+import { getEffectiveSubjectFee, hasFiveClassDiscount } from '../utils/feeHelper';
 
 const monthsList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -202,7 +203,7 @@ export default function POS() {
     };
 
     const handleAddToCart = (subjectName, monthIndex) => {
-        const fee = subjectsMap[subjectName]?.fee || 0;
+        const fee = getEffectiveSubjectFee(selectedStudent, subjectsMap[subjectName]?.fee || 0);
         if (cart.find(item => item.subject === subjectName && item.month === monthIndex)) return;
         setCart(prev => [...prev, {
             id: `${subjectName}-${monthIndex}`,
@@ -214,7 +215,7 @@ export default function POS() {
     };
 
     const handleAddDailyToCart = (subjectName, monthIndex, weekIndex) => {
-        const fee = subjectsMap[subjectName]?.fee || 0;
+        const fee = getEffectiveSubjectFee(selectedStudent, subjectsMap[subjectName]?.fee || 0);
         const itemId = `${subjectName}-${monthIndex}-${weekIndex}`;
         if (cart.find(item => item.id === itemId)) return;
         setCart(prev => [...prev, {
@@ -238,9 +239,9 @@ export default function POS() {
         if (!selectedStudent || cart.length === 0) return;
         setIsProcessing(true);
         try {
-            const payload = { studentId: selectedStudent._id, items: cart, totalAmount, language: 'si' };
+            const payload = { studentId: selectedStudent._id, items: cart, totalAmount, language: 'en' };
             const res = await axios.post(`${API_BASE_URL}/api/pos/checkout`, payload);
-            generateBillPDF(res.data.transaction, 'si');
+            generateBillPDF(res.data.transaction, 'en');
 
             const updatedStudent = res.data.student || { ...selectedStudent };
             if (!res.data.student) {
@@ -560,11 +561,20 @@ export default function POS() {
                                                         ))}
                                                     </Box>
                                                 </Box>
-                                                <Chip
-                                                    label={`${selectedStudent.enrollments?.length || 0} subjects`}
-                                                    size="small"
-                                                    sx={{ background: 'rgba(99,102,241,0.15)', color: '#d4af37', fontWeight: 700, border: '1px solid rgba(99,102,241,0.25)' }}
-                                                />
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                                    {hasFiveClassDiscount(selectedStudent) && (
+                                                        <Chip
+                                                            label="5+ Classes Offer · Rs. 800"
+                                                            size="small"
+                                                            sx={{ background: 'rgba(16,185,129,0.15)', color: '#10b981', fontWeight: 700, border: '1px solid rgba(16,185,129,0.3)' }}
+                                                        />
+                                                    )}
+                                                    <Chip
+                                                        label={`${selectedStudent.enrollments?.length || 0} subjects`}
+                                                        size="small"
+                                                        sx={{ background: 'rgba(99,102,241,0.15)', color: '#d4af37', fontWeight: 700, border: '1px solid rgba(99,102,241,0.25)' }}
+                                                    />
+                                                </Box>
                                             </Box>
 
                                             {/* Section title */}
@@ -675,7 +685,7 @@ export default function POS() {
                                                                         border: `1px solid ${col.border}`,
                                                                     }}>
                                                                         <Typography variant="caption" sx={{ fontWeight: 800, color: col.text }}>
-                                                                            Rs. {subjectInfo?.fee || 0}
+                                                                            Rs. {getEffectiveSubjectFee(selectedStudent, subjectInfo?.fee || 0)}
                                                                         </Typography>
                                                                     </Box>
                                                                 </Box>

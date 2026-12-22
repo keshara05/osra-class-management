@@ -1,6 +1,7 @@
 const Student = require('../models/Student');
 const Subject = require('../models/Subject');
 const User = require('../models/User');
+const { getEffectiveSubjectFee } = require('../utils/feeHelper');
 
 exports.getDashboardStats = async (req, res) => {
     try {
@@ -115,12 +116,14 @@ exports.getSubjectDetails = async (req, res) => {
 
             if (isDailyFee) {
                 const paidDays = (record && record.dailyFeesPaid) ? record.dailyFeesPaid.filter(Boolean).length : 0;
-                gradeMap[grade].collectedAmount += paidDays * fee;
+                const effectiveFee = getEffectiveSubjectFee(student, fee);
+                gradeMap[grade].collectedAmount += paidDays * effectiveFee;
                 gradeMap[grade].paidStudents += paidDays;
             } else {
                 if (record && record.feePaid) {
+                    const effectiveFee = getEffectiveSubjectFee(student, fee);
                     gradeMap[grade].paidStudents++;
-                    gradeMap[grade].collectedAmount += fee;
+                    gradeMap[grade].collectedAmount += effectiveFee;
                 }
             }
         });

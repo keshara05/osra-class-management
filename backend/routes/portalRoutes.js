@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Student = require('../models/Student');
 const Subject = require('../models/Subject');
+const { getEffectiveSubjectFee } = require('../utils/feeHelper');
 const Exam = require('../models/Exam');
 const User = require('../models/User');
 
@@ -54,7 +55,7 @@ router.get('/student/:identifier', async (req, res) => {
 
         const processedEnrollments = (student.enrollments || []).map(enrollment => {
             const subInfo = subjectMap[enrollment.subject] || {};
-            const fee = subInfo.fee || 0;
+            const fee = getEffectiveSubjectFee(student, subInfo.fee || 0);
             const feeType = subInfo.feeType || 'monthly';
             const teacher = teacherMap[enrollment.subject];
 

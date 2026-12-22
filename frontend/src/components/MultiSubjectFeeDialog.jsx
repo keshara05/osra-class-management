@@ -13,6 +13,7 @@ import {
 import axios from 'axios';
 import API_BASE_URL from '../config';
 import { generateBillPDF } from '../utils/generateBillPDF';
+import { getEffectiveSubjectFee, hasFiveClassDiscount } from '../utils/feeHelper';
 
 const monthsListEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const monthsListSi = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
@@ -62,7 +63,6 @@ export default function MultiSubjectFeeDialog({
     const currentMonthIndex = new Date().getMonth();
     const [selectedMonth, setSelectedMonth] = useState(initialMonth !== undefined ? initialMonth : currentMonthIndex);
     const [selectedSubjectMap, setSelectedSubjectMap] = useState({});
-    const [language, setLanguage] = useState('si'); // 'si' or 'en'
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [receiptData, setReceiptData] = useState(null);
@@ -164,7 +164,7 @@ export default function MultiSubjectFeeDialog({
             const isPaid = rec?.feePaid;
             const isFree = e.isFreeCard;
             const notEnrolled = isNotEnrolledInMonth(e, student, selectedMonth);
-            const fee = subjectColors?.[e.subject]?.fee || 0;
+            const fee = getEffectiveSubjectFee(student, subjectColors?.[e.subject]?.fee || 0);
 
             if (!isPaid && !isFree && !notEnrolled) {
                 unpaid++;
@@ -183,41 +183,26 @@ export default function MultiSubjectFeeDialog({
         return { itemsToPay: items, totalAmount: total, unpaidCount: unpaid };
     }, [student, selectedMonth, selectedSubjectMap, subjectColors]);
 
-    // Live preview of the single combined message
+    // Live preview of the single combined message (English)
     const messagePreview = useMemo(() => {
         if (!student || itemsToPay.length === 0) return '';
 
-        const monthName = language === 'si' ? monthsListSi[selectedMonth] : monthsListEn[selectedMonth];
+        const monthName = monthsListEn[selectedMonth];
         const dateStr = new Date().toLocaleDateString();
 
-        if (language === 'si') {
-            let msg = `Osra Institute පන්ති ගාස්තු ලදුපත:\n`;
-            msg += `සිසුවා: ${student.name} (${student.indexNumber})\n`;
-            msg += `අංකය: TXN-XXXX\n`;
-            msg += `මාසය: ${monthName}\n\n`;
-            msg += `ගෙවූ විෂයන්:\n`;
-            itemsToPay.forEach(item => {
-                msg += `- ${item.subject}: රු. ${item.amount.toLocaleString()}\n`;
-            });
-            msg += `\nමුළු මුදල: රු. ${totalAmount.toLocaleString()}\n`;
-            msg += `දිනය: ${dateStr}\n`;
-            msg += `ස්තූතියි! Osra Education Institute`;
-            return msg;
-        } else {
-            let msg = `Osra Institute Receipt:\n`;
-            msg += `Student: ${student.name} (${student.indexNumber})\n`;
-            msg += `Receipt: TXN-XXXX\n`;
-            msg += `Month: ${monthName}\n\n`;
-            msg += `Paid Subjects:\n`;
-            itemsToPay.forEach(item => {
-                msg += `- ${item.subject}: Rs. ${item.amount.toLocaleString()}\n`;
-            });
-            msg += `\nTotal: Rs. ${totalAmount.toLocaleString()}\n`;
-            msg += `Date: ${dateStr}\n`;
-            msg += `Thank you! Osra Education Institute`;
-            return msg;
-        }
-    }, [student, itemsToPay, selectedMonth, totalAmount, language]);
+        let msg = `Osra Institute Receipt:\n`;
+        msg += `Student: ${student.name} (${student.indexNumber})\n`;
+        msg += `Receipt: TXN-XXXX\n`;
+        msg += `Month: ${monthName}\n\n`;
+        msg += `Paid Subjects:\n`;
+        itemsToPay.forEach(item => {
+            msg += `- ${item.subject}: Rs. ${item.amount.toLocaleString()}\n`;
+        });
+        msg += `\nTotal: Rs. ${totalAmount.toLocaleString()}\n`;
+        msg += `Date: ${dateStr}\n`;
+        msg += `Thank you! Osra Education Institute`;
+        return msg;
+    }, [student, itemsToPay, selectedMonth, totalAmount]);
 
     // Process checkout
     const handleConfirmPayment = async () => {
@@ -230,7 +215,7 @@ export default function MultiSubjectFeeDialog({
                 studentId: student._id,
                 items: itemsToPay,
                 totalAmount,
-                language
+                language: 'en'
             };
 
             const res = await axios.post(`${API_BASE_URL}/api/pos/checkout`, payload);
@@ -501,7 +486,9 @@ export default function MultiSubjectFeeDialog({
                                     const isPaid = rec?.feePaid;
                                     const isFree = enrollment.isFreeCard;
                                     const notEnrolled = isNotEnrolledInMonth(enrollment, student, selectedMonth);
-                                    const fee = subjectColors?.[enrollment.subject]?.fee || 0;
+                                    const baseFee = subjectColors?.[enrollment.subject]?.fee || 0;
+                                    const fee = getEffectiveSubjectFee(student, baseFee);
+                                    const isDiscounted = fee !== baseFee;
                                     const isChecked = !!selectedSubjectMap[enrollment.subject];
                                     const isDisabled = isPaid || isFree || notEnrolled;
 
@@ -553,6 +540,11 @@ export default function MultiSubjectFeeDialog({
                                                     </Typography>
                                                     <Typography variant="caption" sx={{ color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)' }}>
                                                         Rs. {fee.toLocaleString()}
+                                                        {isDiscounted && (
+                                                            <Box component="span" sx={{ ml: 0.8, color: '#10b981', fontWeight: 700 }}>
+                                                                (5+ Classes Offer · <s>Rs. {baseFee.toLocaleString()}</s>)
+                                                            </Box>
+                                                        )}
                                                     </Typography>
                                                 </Box>
                                             </Box>
@@ -573,7 +565,7 @@ export default function MultiSubjectFeeDialog({
                                                     />
                                                 ) : notEnrolled ? (
                                                     <Chip
-                                                        label={language === 'si' ? "ලියාපදිංචි වී නැත" : "Not Enrolled"}
+                                                        label="Not Enrolled"
                                                         size="small"
                                                         variant="outlined"
                                                         sx={{
@@ -613,46 +605,11 @@ export default function MultiSubjectFeeDialog({
                                 </Box>
                                 <Box sx={{ textAlign: 'right' }}>
                                     <Typography variant="caption" sx={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)', display: 'block' }}>
-                                        Total Fee (මුළු මුදල):
+                                        Total Fee:
                                     </Typography>
                                     <Typography variant="h6" sx={{ fontWeight: 900, color: '#10b981', lineHeight: 1 }}>
                                         Rs. {totalAmount.toLocaleString()}
                                     </Typography>
-                                </Box>
-                            </Box>
-
-                            {/* Language Switcher */}
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 1, borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'}` }}>
-                                <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)' }}>
-                                    Message Language / භාෂාව:
-                                </Typography>
-                                <Box sx={{ display: 'flex', gap: 0.5 }}>
-                                    <Button
-                                        size="small"
-                                        variant={language === 'si' ? "contained" : "text"}
-                                        onClick={() => setLanguage('si')}
-                                        sx={{
-                                            py: 0.2, px: 1.2, minWidth: 'auto', fontSize: '0.7rem', fontWeight: 700,
-                                            borderRadius: '6px',
-                                            background: language === 'si' ? '#d4af37' : 'transparent',
-                                            color: language === 'si' ? 'white' : 'inherit'
-                                        }}
-                                    >
-                                        සිංහල
-                                    </Button>
-                                    <Button
-                                        size="small"
-                                        variant={language === 'en' ? "contained" : "text"}
-                                        onClick={() => setLanguage('en')}
-                                        sx={{
-                                            py: 0.2, px: 1.2, minWidth: 'auto', fontSize: '0.7rem', fontWeight: 700,
-                                            borderRadius: '6px',
-                                            background: language === 'en' ? '#d4af37' : 'transparent',
-                                            color: language === 'en' ? 'white' : 'inherit'
-                                        }}
-                                    >
-                                        English
-                                    </Button>
                                 </Box>
                             </Box>
 

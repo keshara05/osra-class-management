@@ -186,23 +186,20 @@ router.post('/issue', async (req, res) => {
         });
         await transaction.save();
 
-        // Compose Hutch SIM SMS and WhatsApp messages
+        // Compose Hutch SIM SMS and WhatsApp messages (English)
         const dateStr = new Date().toLocaleDateString('en-GB');
-        const termNameSi = parseInt(term, 10) === 1 ? '1 වන වාරය (Term 1)' : parseInt(term, 10) === 2 ? '2 වන වාරය (Term 2)' : '3 වන වාරය (Term 3)';
 
-        const smsMessage = language === 'si'
-            ? `Osra Institute Tute Receipt:\nසිසුවා: ${student.name} (${student.indexNumber})\nවිෂය: ${enrollment.subject} (${student.grade})\nවාරය: ${termNameSi} Tute\nගාස්තුව: රු. ${fee}.00\nලදුපත් අංකය: ${transactionId}\nදිනය: ${dateStr}\nටියුට් එක සාර්ථකව නිකුත් කරන ලදී.\nස්තූතියි! Osra Education Institute`
-            : `Osra Institute Tute Receipt:\nStudent: ${student.name} (${student.indexNumber})\nSubject: ${enrollment.subject} (${student.grade})\nTerm: Term ${term} Tute\nFee: Rs. ${fee}.00\nReceipt: ${transactionId}\nDate: ${dateStr}\nTute issued successfully.\nThank you! Osra Education Institute`;
+        const smsMessage = `Osra Institute Tute Receipt:\nStudent: ${student.name} (${student.indexNumber})\nSubject: ${enrollment.subject} (${student.grade})\nTerm: Term ${term} Tute\nFee: Rs. ${fee}.00\nReceipt: ${transactionId}\nDate: ${dateStr}\nTute issued successfully.\nThank you! Osra Education Institute`;
 
         const waMessage = `✅ *Tute Payment Receipt - Osra Institute*\n---------------------------------\n` +
-            `*සිසුවා:* ${student.name}\n` +
+            `*Student:* ${student.name}\n` +
             `*Index:* ${student.indexNumber}\n` +
-            `*විෂය:* ${enrollment.subject} (${student.grade})\n` +
-            `*වාරය:* ${termNameSi} Tute\n` +
-            `*ගාස්තුව:* රු. ${fee}.00\n` +
-            `*ලදුපත් අංකය:* ${transactionId}\n` +
-            `*දිනය:* ${dateStr}\n---------------------------------\n` +
-            `ටියුට් එක සාර්ථකව නිකුත් කරන ලදී.\nස්තූතියි!\nOsra Education Institute`;
+            `*Subject:* ${enrollment.subject} (${student.grade})\n` +
+            `*Term:* Term ${term} Tute\n` +
+            `*Fee:* Rs. ${fee}.00\n` +
+            `*Receipt No:* ${transactionId}\n` +
+            `*Date:* ${dateStr}\n---------------------------------\n` +
+            `Tute issued successfully.\nThank you!\nOsra Education Institute`;
 
         // Dispatch Hutch SIM Gateway SMS
         let smsResult = { success: false, status: 'skipped' };
@@ -273,7 +270,7 @@ router.post('/toggle', async (req, res) => {
 // Re-send Hutch SIM SMS for an already issued tute
 router.post('/resend-sms', async (req, res) => {
     try {
-        const { studentId, term, subject, language = 'si' } = req.body;
+        const { studentId, term, subject } = req.body;
 
         const student = await Student.findById(studentId);
         if (!student) return res.status(404).json({ success: false, message: 'Student not found' });
@@ -284,11 +281,8 @@ router.post('/resend-sms', async (req, res) => {
         const fee = tuteRecord?.fee || 400;
         const transactionId = tuteRecord?.transactionId || 'TXN-TUTE-CONFIRMED';
         const dateStr = tuteRecord?.issuedDate ? new Date(tuteRecord.issuedDate).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
-        const termNameSi = parseInt(term, 10) === 1 ? '1 වන වාරය (Term 1)' : parseInt(term, 10) === 2 ? '2 වන වාරය (Term 2)' : '3 වන වාරය (Term 3)';
 
-        const smsMessage = language === 'si'
-            ? `Osra Institute Tute Receipt:\nසිසුවා: ${student.name} (${student.indexNumber})\nවිෂය: ${enrollment?.subject || 'Mathematics'} (${student.grade})\nවාරය: ${termNameSi} Tute\nගාස්තුව: රු. ${fee}.00\nලදුපත් අංකය: ${transactionId}\nදිනය: ${dateStr}\nටියුට් එක සාර්ථකව නිකුත් කරන ලදී.\nස්තූතියි! Osra Education Institute`
-            : `Osra Institute Tute Receipt:\nStudent: ${student.name} (${student.indexNumber})\nSubject: ${enrollment?.subject || 'Mathematics'} (${student.grade})\nTerm: Term ${term} Tute\nFee: Rs. ${fee}.00\nReceipt: ${transactionId}\nDate: ${dateStr}\nTute issued successfully.\nThank you! Osra Education Institute`;
+        const smsMessage = `Osra Institute Tute Receipt:\nStudent: ${student.name} (${student.indexNumber})\nSubject: ${enrollment?.subject || 'Mathematics'} (${student.grade})\nTerm: Term ${term} Tute\nFee: Rs. ${fee}.00\nReceipt: ${transactionId}\nDate: ${dateStr}\nTute issued successfully.\nThank you! Osra Education Institute`;
 
         let smsResult = { success: false };
         if (student.mobile) {

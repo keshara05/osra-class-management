@@ -155,14 +155,13 @@ export default function TuteManagement() {
         };
     }, [allMathStudents]);
 
-    // Format Sinhala SMS & WhatsApp message
+    // Format English SMS & WhatsApp message
     const getMessages = (student, termNum) => {
-        const termSi = termNum === 1 ? '1 වන වාරය (Term 1)' : termNum === 2 ? '2 වන වාරය (Term 2)' : '3 වන වාරය (Term 3)';
         const dateStr = new Date().toLocaleDateString();
 
-        const smsText = `Osra Institute ටියුට් ලදුපත:\nසිසුවා: ${student.name} (${student.indexNumber})\nවිෂය: ${student.mathSubject} (${termSi} Tute)\nමුදල: රු. 400\nදිනය: ${dateStr}\nස්තූතියි! Osra Education Institute`;
+        const smsText = `Osra Institute Tute Receipt:\nStudent: ${student.name} (${student.indexNumber})\nSubject: ${student.mathSubject} (Term ${termNum} Tute)\nFee: Rs. 400\nDate: ${dateStr}\nThank you! Osra Education Institute`;
 
-        const waText = `✅ *වාර ටියුට් ලදුපත - Osra Education Institute*\n---------------------------------\n*සිසුවා:* ${student.name}\n*Index:* ${student.indexNumber}\n*ශ්‍රේණිය:* ${student.grade}\n*විෂය:* ${student.mathSubject}\n*වාරය:* ${termSi} Tute\n*ගෙවූ මුදල:* රු. 400.00\n*දිනය:* ${dateStr}\n\nස්තූතියි!\nOsra Education Institute\nදුරකථන: +94789232752`;
+        const waText = `✅ *Term Tute Receipt - Osra Education Institute*\n---------------------------------\n*Student:* ${student.name}\n*Index:* ${student.indexNumber}\n*Grade:* ${student.grade}\n*Subject:* ${student.mathSubject}\n*Term:* Term ${termNum} Tute\n*Amount Paid:* Rs. 400.00\n*Date:* ${dateStr}\n\nThank you!\nOsra Education Institute\nContact: +94789232752`;
 
         return { smsText, waText };
     };
@@ -210,7 +209,7 @@ export default function TuteManagement() {
                     term: termNum,
                     subject: student.mathSubject,
                     fee: 400,
-                    language: 'si'
+                    language: 'en'
                 });
             } catch (ignore) {
                 // Specialized tutes route might not be deployed yet on Vercel

@@ -1337,9 +1337,10 @@ exports.toggleDailyFeeStatus = async (req, res) => {
             // Send WhatsApp notification when fee is marked paid
             if (student.mobile) {
                 const { sendWhatsAppMessage } = require('../utils/whatsappHelper');
+                const { getEffectiveSubjectFee } = require('../utils/feeHelper');
                 const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
                 const monthName = monthNames[parseInt(month)];
-                const feeAmount = subjectObj?.fee || 0;
+                const feeAmount = getEffectiveSubjectFee(student, subjectObj?.fee || 0);
                 
                 const msg = `Dear Parent,
 *Osra Education Institute*

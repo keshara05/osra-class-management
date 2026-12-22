@@ -3,6 +3,7 @@ import { Box, Typography, Paper, alpha, useTheme, Chip } from '@mui/material';
 import StatusCell from './StatusCell';
 import { motion } from 'framer-motion';
 import { isNotEnrolledInMonth } from './MultiSubjectFeeDialog';
+import { getEffectiveSubjectFee } from '../utils/feeHelper';
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -163,7 +164,7 @@ const SubjectGrid = ({ student, studentId, studentGrade, enrollments, onUpdate, 
                                                 <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mb: 2.5 }}>
                                                     <StatusCell
                                                         student={student}
-                                                        fee={subjectData ? subjectData.fee : 0}
+                                                        fee={subjectData ? getEffectiveSubjectFee(student, subjectData.fee) : 0}
                                                         studentId={studentId}
                                                         subject={enrollment.subject}
                                                         monthIndex={record.monthIndex}
@@ -173,7 +174,7 @@ const SubjectGrid = ({ student, studentId, studentGrade, enrollments, onUpdate, 
                                                     />
                                                     <StatusCell
                                                         student={student}
-                                                        fee={subjectData ? subjectData.fee : 0}
+                                                        fee={subjectData ? getEffectiveSubjectFee(student, subjectData.fee) : 0}
                                                         studentId={studentId}
                                                         subject={enrollment.subject}
                                                         monthIndex={record.monthIndex}
